@@ -2,7 +2,10 @@ package com.beraldo.checkpointjava.controller;
 
 import com.beraldo.checkpointjava.dto.RoomRequest;
 import com.beraldo.checkpointjava.dto.RoomResponse;
+import com.beraldo.checkpointjava.service.RoomService;
 import jakarta.validation.Valid;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -11,34 +14,49 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/v1/rooms")
 public class RoomController {
-    //CRUD
+    //CRUD methods
+
+    @Autowired
+    private RoomService roomService;
+
     //C create
     @PostMapping
     public ResponseEntity<RoomResponse> register(@RequestBody @Valid RoomRequest request){
-        //TODO cria uma room e retorna 200
+        return ResponseEntity.status(HttpStatus.CREATED).body(roomService.registerRoom(request));
+
     }
+
     //R read (all)
     @GetMapping
     public ResponseEntity<List<RoomResponse>> getAllRooms(){
-        //TODO retorna todas as rooms
+        List<RoomResponse> roomResponses = roomService.getAllRooms();
+        return ResponseEntity.ok(roomResponses);
     }
+
     //R read (one)
     @GetMapping("/{id}")
-    public ResponseEntity<RoomResponse> getOneRoom(@PathVariable Long roomId){
-        //TODO retorna uma room e código 200
+    public ResponseEntity<RoomResponse> getOneRoom(@PathVariable("id") Long roomId){
+        RoomResponse room = roomService.getRoom(roomId);
+        return ResponseEntity.ok(room);
     }
 
     //U update
     @PutMapping("/{id}")
-    public ResponseEntity<RoomResponse> updateRoom(@PathVariable Long roomId){
-        //TODO update então retorna a nova room e código 200
+    public ResponseEntity<RoomResponse> updateRoom(@PathVariable("id") Long roomId, @RequestBody @Valid RoomRequest request){
+        return ResponseEntity.ok(roomService.updateRoom(roomId, request));
     }
 
-    //D delete (kind)
-    @PatchMapping("/{id}")
-    public ResponseEntity<String> removeRoom(@PathVariable Long roomId){
-        //TODO Change status and return ok
+    //D delete (sort of)
+    @PatchMapping("/{id}/deactivate")
+    public ResponseEntity<String> removeRoom(@PathVariable("id") Long roomId){
+        roomService.deactivateRoom(roomId);
         return ResponseEntity.ok().build();
     }
 
+    // In case the room is free again
+    @PatchMapping("/{id}/activate")
+    public ResponseEntity<Void> activateRoom(@PathVariable("id") Long roomId) {
+        roomService.activateRoom(roomId);
+        return ResponseEntity.noContent().build();
+    }
 }

@@ -1,4 +1,12 @@
 package com.beraldo.checkpointjava.dto;
 
-public record RoomRequest() {
-}
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
+
+public record RoomRequest(
+        @NotBlank
+        String name,
+        @NotNull @Positive
+        Integer capacity
+) { }

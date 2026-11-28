@@ -42,4 +42,28 @@ public class Room {
     public Long getId() {
         return id;
     }
+
+    public int getCapacity() {
+        return capacity;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public void update(String name, int capacity) {
+        validate(name, capacity);
+        this.name = name;
+        this.capacity = capacity;
+    }
+
+    private static void validate(String name, int capacity) {
+        if (name.isBlank()) {
+            throw new IllegalArgumentException("name can not be empty");
+        }
+        if (capacity <= 0) {
+            throw new IllegalArgumentException("capacity should be greater than 0 (zero)");
+        }
+    }
+
 }
