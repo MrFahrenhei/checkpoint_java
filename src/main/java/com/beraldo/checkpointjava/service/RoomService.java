@@ -27,7 +27,7 @@ public class RoomService {
     public RoomResponse registerRoom(RoomRequest room){
         boolean alreadyExits = roomRepository.existsByName(room.name());
         if(alreadyExits){
-            throw new IllegalArgumentException("already exists this room");
+            throw new IllegalArgumentException("already exists a room with this name");
         }
         Room saved = roomRepository.save(new Room(room.name(), room.capacity()));
         return new RoomResponse(saved);

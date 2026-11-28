@@ -21,8 +21,13 @@ public class RoomController {
 
     //C create
     @PostMapping
-    public ResponseEntity<RoomResponse> register(@RequestBody @Valid RoomRequest request){
-        return ResponseEntity.status(HttpStatus.CREATED).body(roomService.registerRoom(request));
+    public ResponseEntity<String> register(@RequestBody @Valid RoomRequest request){
+        try{
+            roomService.registerRoom(request);
+            return ResponseEntity.status(HttpStatus.CREATED).body("Room created");
+        }catch (IllegalArgumentException e){
+            return ResponseEntity.badRequest().body(e.getMessage());
+        }
 
     }
 

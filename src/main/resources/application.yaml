@@ -1,3 +1,16 @@
 spring:
   application:
     name: checkpointJava
+  jpa:
+    hibernate:
+      ddl-auto: validate
+  h2:
+    console:
+      enabled: true
+      settings:
+        web-allow-others: true
+  datasource:
+    url: jdbc:h2:mem:system_db
+    driverClassName: org.h2.Driver
+    username: suporte
+    password: suporte
