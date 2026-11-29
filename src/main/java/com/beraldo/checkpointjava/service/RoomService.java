@@ -14,7 +14,7 @@ import java.util.List;
 @Service
 public class RoomService {
     @Autowired
-    private RoomRepository roomRepository;
+    private RoomRepository roomRepository; //TODO arrumar para test
 
     public List<RoomResponse> getAllRooms(){
         return roomRepository.findAll().stream().map(RoomResponse::new).toList();
@@ -24,17 +24,16 @@ public class RoomService {
         return roomRepository.findById(id).stream().findFirst().map(RoomResponse::new).orElse(null);
     }
 
-    public RoomResponse registerRoom(RoomRequest room){
+    public void registerRoom(RoomRequest room){
         boolean alreadyExits = roomRepository.existsByName(room.name());
         if(alreadyExits){
             throw new IllegalArgumentException("already exists a room with this name");
         }
-        Room saved = roomRepository.save(new Room(room.name(), room.capacity()));
-        return new RoomResponse(saved);
+        roomRepository.save(new Room(room.name(), room.capacity()));
     }
 
     @Transactional
-    public RoomResponse updateRoom(Long id, RoomRequest request) {
+    public void updateRoom(Long id, RoomRequest request) {
         Room room = roomRepository.findById(id).orElseThrow(()->new NotFoundException("Room id "+id+" not found "));
 
         // procura se o nome não está repetido (e evita procurar ela mesma)
@@ -43,11 +42,11 @@ public class RoomService {
         }
 
         room.update(request.name(), request.capacity());
-        return new RoomResponse(room);  // o @Transactional salva sozinho porque ele observa mudanças nos objetos JPA
     }
 
     @Transactional
     public void deactivateRoom(Long id) {
+        //TODO não pode desativar se tiver uma reserva ativa
         Room room = roomRepository.findById(id).orElseThrow(()->new NotFoundException("Room id "+id+" not found "));
         room.deactivate();
     }

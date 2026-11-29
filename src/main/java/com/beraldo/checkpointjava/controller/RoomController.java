@@ -17,7 +17,7 @@ public class RoomController {
     //CRUD methods
 
     @Autowired
-    private RoomService roomService;
+    private RoomService roomService; //TODO remover autowired quando for fazer tests
 
     //C create
     @PostMapping
@@ -47,8 +47,13 @@ public class RoomController {
 
     //U update
     @PutMapping("/{id}")
-    public ResponseEntity<RoomResponse> updateRoom(@PathVariable("id") Long roomId, @RequestBody @Valid RoomRequest request){
-        return ResponseEntity.ok(roomService.updateRoom(roomId, request));
+    public ResponseEntity<String> updateRoom(@PathVariable("id") Long roomId, @RequestBody @Valid RoomRequest request){
+        try{
+            roomService.updateRoom(roomId, request);
+            return ResponseEntity.status(HttpStatus.ACCEPTED).body("Room updated");
+        }catch(IllegalArgumentException e){
+            return ResponseEntity.badRequest().body(e.getMessage());
+        }
     }
 
     //D delete (sort of)

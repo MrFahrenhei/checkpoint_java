@@ -77,6 +77,14 @@ public class Reservation {
         return room;
     }
 
+    public User getUser() {
+        return user;
+    }
+
+    public BookingStatus getStatus() {
+        return status;
+    }
+
     public boolean conflictWith(Reservation newReservation){
         if(!Objects.equals(this.room.getId(), newReservation.room.getId())) {
             return false;
