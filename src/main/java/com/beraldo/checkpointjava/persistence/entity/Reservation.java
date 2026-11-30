@@ -2,7 +2,6 @@ package com.beraldo.checkpointjava.persistence.entity;
 
 import com.beraldo.checkpointjava.enums.BookingStatus;
 import jakarta.persistence.*;
-import org.hibernate.annotations.JoinColumnOrFormula;
 
 import java.time.LocalDateTime;
 import java.util.Objects;
@@ -14,8 +13,10 @@ public class Reservation {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    // sala fica ocupada a partir dessa data
     private LocalDateTime start;
 
+    // sala fica livre neste instante
     private LocalDateTime ending;
 
     // não apagar registros ou dados do DB, manter um histórico, por isso é um status para indicar quando ocorreu cancelamentos
@@ -24,6 +25,7 @@ public class Reservation {
 
     // uma reserva tem um responsável por ela
     @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "user_id", nullable = false)
     private User user;
 
     // uma reserve existe em uma sala
@@ -36,12 +38,9 @@ public class Reservation {
     protected Reservation(){}
 
     public Reservation(Room room, User user, LocalDateTime start, LocalDateTime ending){
-        if(!room.isRoomAvailableToUse()){
-            throw new IllegalArgumentException("Sala está ocupada");
-        }
-        // para rejeitar antes ou igual
-        if(!ending.isAfter(start)){
-            throw new IllegalArgumentException("Fim deve ser depois de iniciar sala");
+        validate(room, start, ending);
+        if(user == null){
+            throw new IllegalArgumentException("User is required");
         }
         this.user = user;
         this.start = start;
@@ -85,6 +84,16 @@ public class Reservation {
         return status;
     }
 
+    public void reschedule(Room room, LocalDateTime start, LocalDateTime ending) {
+        if (!isActive()) {
+            throw new IllegalStateException("Cancelled reservation can not be changed");
+        }
+        validate(room, start, ending);
+        this.room = room;
+        this.start = start;
+        this.ending = ending;
+    }
+
     public boolean conflictWith(Reservation newReservation){
         if(!Objects.equals(this.room.getId(), newReservation.room.getId())) {
             return false;
@@ -94,9 +103,17 @@ public class Reservation {
             return false;
         }
         // primeira reserva começa antes da nova terminar e a nova começa antes de a terminar
-        boolean isFree = this.start.isBefore(newReservation.ending) && newReservation.start.isBefore(this.ending);
-
-        return isFree;
-
+        return this.start.isBefore(newReservation.ending) && newReservation.start.isBefore(this.ending);
+    }
+    private static void validate(Room room, LocalDateTime start, LocalDateTime ending) {
+        if (room == null || start == null || ending == null) {
+            throw new IllegalArgumentException("Room, start and ending are required");
+        }
+        if (!room.isRoomAvailableToUse()) {
+            throw new IllegalArgumentException("Inactive room can not be reserved");
+        }
+        if (!ending.isAfter(start)) {
+            throw new IllegalArgumentException("Ending must be after start");
+        }
     }
 }

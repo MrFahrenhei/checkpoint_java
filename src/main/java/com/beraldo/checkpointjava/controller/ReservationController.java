@@ -5,6 +5,7 @@ import com.beraldo.checkpointjava.dto.ReservationResponse;
 import com.beraldo.checkpointjava.service.ReservationService;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -21,19 +22,26 @@ public class ReservationController {
     //C create
     @PostMapping
     public ResponseEntity<String> register(@RequestBody @Valid ReservationRequest request){
-    //TODO try-catch block with method to register a reservation
+        try{
+            reservationService.createReservation(request);
+            return ResponseEntity.status(HttpStatus.CREATED).body("Reservation created");
+        }catch(IllegalArgumentException e){
+            return ResponseEntity.badRequest().body(e.getMessage());
+        }
     }
 
     //R read (all)
     @GetMapping
     public ResponseEntity<List<ReservationResponse>> getAllReservations(){
-    //TODO list all reservations
+        List<ReservationResponse> reservationResponse = reservationService.getAllReservations();
+        return ResponseEntity.ok(reservationResponse);
     }
 
     //R read (one)
     @GetMapping("/{id}")
     public ResponseEntity<ReservationResponse> getOneReservation(@PathVariable Long id){
-        //TODO get one reservation
+        ReservationResponse reservation = reservationService.getReservation(id);
+        return ResponseEntity.ok(reservation);
     }
 
     //U update

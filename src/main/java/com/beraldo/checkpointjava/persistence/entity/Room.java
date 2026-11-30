@@ -14,6 +14,7 @@ public class Room {
     // capacidade de pessoas
     private int capacity;
 
+    // sala tem nome único
     private String name;
 
     // o status para dizer se a sala está disponível para qualquer agenda
@@ -27,9 +28,7 @@ public class Room {
     protected Room(){}
 
     public Room(String name, int capacity){
-        if(capacity<=0){
-            throw new IllegalArgumentException("capacity should be greater than 0 (zero)");
-        }
+        validate(name, capacity);
         this.name = name;
         this.capacity = capacity;
         this.status = true;
@@ -58,7 +57,7 @@ public class Room {
     }
 
     private static void validate(String name, int capacity) {
-        if (name.isBlank()) {
+        if (name==null || name.isBlank()) {
             throw new IllegalArgumentException("name can not be empty");
         }
         if (capacity <= 0) {

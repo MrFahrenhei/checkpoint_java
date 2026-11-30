@@ -2,8 +2,15 @@ package com.beraldo.checkpointjava.service;
 
 import com.beraldo.checkpointjava.dto.ReservationRequest;
 import com.beraldo.checkpointjava.dto.ReservationResponse;
+import com.beraldo.checkpointjava.enums.BookingStatus;
+import com.beraldo.checkpointjava.exception.ConflictException;
+import com.beraldo.checkpointjava.exception.NotFoundException;
 import com.beraldo.checkpointjava.persistence.entity.Reservation;
+import com.beraldo.checkpointjava.persistence.entity.Room;
+import com.beraldo.checkpointjava.persistence.entity.User;
 import com.beraldo.checkpointjava.repository.ReservationRepository;
+import com.beraldo.checkpointjava.repository.RoomRepository;
+import com.beraldo.checkpointjava.repository.UserRepository;
 import jakarta.transaction.Transactional;
 import org.springframework.stereotype.Service;
 
@@ -11,10 +18,16 @@ import java.util.List;
 
 @Service
 public class ReservationService {
-    private final ReservationRepository repository; //TODO arrumar para test
+    private final ReservationRepository repository;
+    private final RoomRepository roomRepository;
+    private final UserRepository userRepository;
 
-    public ReservationService(ReservationRepository repository) {
-        this.repository = repository;
+    public ReservationService(ReservationRepository reservationRepository,
+                              RoomRepository roomRepository,
+                              UserRepository userRepository) {
+        this.repository = reservationRepository;
+        this.roomRepository = roomRepository;
+        this.userRepository = userRepository;
     }
 
     public List<ReservationResponse> getAllReservations(){
@@ -22,24 +35,56 @@ public class ReservationService {
     }
 
     public ReservationResponse getReservation(Long id){
-        return repository.findById(id).stream().findFirst().map(ReservationResponse::new).orElse(null);
+        return new ReservationResponse(findReservationOrThrow(id));
     }
 
     @Transactional
-    public Reservation createReservation(Reservation newReservation){
-        if(repository.conflictWith(newReservation.getRoom().getId(), newReservation.getStart(), newReservation.getEnding())){
-            throw new IllegalStateException("Reservation already taken");
+    public ReservationResponse createReservation(ReservationRequest request){
+        Room room = findRoomOrThrow(request.roomId());
+        User user = findUserOrThrow(request.userId());
+
+        Reservation reservation = new Reservation(room, user, request.start(), request.ending());
+
+        boolean conflict = repository.conflictWith(
+                        room.getId(), request.start(), request.ending(), null);
+        if (conflict) {
+            throw new ConflictException("Room already reserved in this period");
         }
-        return repository.save(newReservation);
+        return new ReservationResponse(repository.save(reservation));
     }
 
     @Transactional
-    public void updateReservation(Long id, ReservationRequest request){
-        // pegar a sala e validar
-        // achar o usuário e valida
-        // achar a reserva
-        // atualizar a reserva e validar
+    public ReservationResponse updateReservation(Long id, ReservationRequest request){
+        Reservation reservation = findReservationOrThrow(id);
+        Room room = findRoomOrThrow(request.roomId());
+
+        reservation.reschedule(room, request.start(), request.ending());
+
+        boolean conflict = repository.conflictWith( room.getId(), request.start(), request.ending(), id);
+        if (conflict) {
+            throw new ConflictException("Room already reserved in this period");
+        }
+
+        return new ReservationResponse(reservation);
     }
 
+    @Transactional
+    public void cancelReservation(Long id) {
+        findReservationOrThrow(id).cancelReservation();
+    }
 
+    private Reservation findReservationOrThrow(Long id) {
+        return repository.findById(id)
+                .orElseThrow(() -> new NotFoundException("Reservation " + id + " not found"));
+    }
+
+    private Room findRoomOrThrow(Long id) {
+        return roomRepository.findById(id)
+                .orElseThrow(() -> new NotFoundException("Room " + id + " not found"));
+    }
+
+    private User findUserOrThrow(Long id) {
+        return userRepository.findById(id)
+                .orElseThrow(() -> new NotFoundException("User " + id + " not found"));
+    }
 }
