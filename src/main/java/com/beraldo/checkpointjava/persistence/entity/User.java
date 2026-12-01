@@ -15,6 +15,8 @@ public class User {
 
     private String email;
 
+    private boolean status;
+
     // um usuário pode ter várias reservas feita no nome dele
     @OneToMany(mappedBy = "user")
     private List<Reservation> reservationList;
@@ -25,8 +27,37 @@ public class User {
         }
         this.name = nome;
         this.email = email;
+        this.status = true;
     }
 
     // protected para o jpa poder usar
     protected User() { }
+
+    public Long getId() {
+        return id;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public String getEmail() {
+        return email;
+    }
+
+    public void update(String name, String email){
+        this.name = name;
+        this.email = email;
+    }
+
+    public void activate() {
+        if(!status){
+            status = true;
+        }
+    }
+    public void deativate(){
+        if(status){
+            status = false;
+        }
+    }
 }

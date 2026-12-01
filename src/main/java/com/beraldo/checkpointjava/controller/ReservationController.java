@@ -46,13 +46,15 @@ public class ReservationController {
 
     //U update
     @PutMapping("/{id}")
-    public ResponseEntity<ReservationResponse> updateReservation(@PathVariable Long id, @RequestBody @Valid ReservationRequest request){
+    public ResponseEntity<Void> updateReservation(@PathVariable Long id, @RequestBody @Valid ReservationRequest request){
         //TODO try-catch block with a update method, accepted http status
+        return ResponseEntity.noContent().build();
     }
 
     //D delete (sort of)
     @PatchMapping("/{id}/cancel")
     public ResponseEntity<Void> cancelReservation(@PathVariable Long id){
         //TODO cancel methods
+        return ResponseEntity.noContent().build();
     }
 }
