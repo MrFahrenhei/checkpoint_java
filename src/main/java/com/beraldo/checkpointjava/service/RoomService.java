@@ -16,7 +16,12 @@ public class RoomService {
     @Autowired
     private RoomRepository roomRepository; //TODO arrumar para test
 
+
+    //TODO criar método que vai desativar room
+    //TODO criar método que vai ativar room
+
     public List<RoomResponse> getAllRooms(){
+        //TODO listar apenas as rooms ativas
         return roomRepository.findAll().stream().map(RoomResponse::new).toList();
     }
 

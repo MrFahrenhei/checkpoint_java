@@ -2,7 +2,6 @@ package com.beraldo.checkpointjava.service;
 
 import com.beraldo.checkpointjava.dto.ReservationRequest;
 import com.beraldo.checkpointjava.dto.ReservationResponse;
-import com.beraldo.checkpointjava.enums.BookingStatus;
 import com.beraldo.checkpointjava.exception.ConflictException;
 import com.beraldo.checkpointjava.exception.NotFoundException;
 import com.beraldo.checkpointjava.persistence.entity.Reservation;
@@ -39,18 +38,18 @@ public class ReservationService {
     }
 
     @Transactional
-    public ReservationResponse createReservation(ReservationRequest request){
+    public void createReservation(ReservationRequest request){
         Room room = findRoomOrThrow(request.roomId());
         User user = findUserOrThrow(request.userId());
 
         Reservation reservation = new Reservation(room, user, request.start(), request.ending());
 
         boolean conflict = repository.conflictWith(
-                        room.getId(), request.start(), request.ending(), null);
+                room.getId(), request.start(), request.ending(), null);
         if (conflict) {
             throw new ConflictException("Room already reserved in this period");
         }
-        return new ReservationResponse(repository.save(reservation));
+        new ReservationResponse(repository.save(reservation));
     }
 
     @Transactional
@@ -73,16 +72,19 @@ public class ReservationService {
         findReservationOrThrow(id).cancelReservation();
     }
 
+    // método helper para descobrir se existe uma reserva
     private Reservation findReservationOrThrow(Long id) {
         return repository.findById(id)
                 .orElseThrow(() -> new NotFoundException("Reservation " + id + " not found"));
     }
 
+    // método helper para descobrir se a sala está disponível
     private Room findRoomOrThrow(Long id) {
         return roomRepository.findById(id)
                 .orElseThrow(() -> new NotFoundException("Room " + id + " not found"));
     }
 
+    // método helper para descobrir se o usuário é válido
     private User findUserOrThrow(Long id) {
         return userRepository.findById(id)
                 .orElseThrow(() -> new NotFoundException("User " + id + " not found"));
