@@ -2,8 +2,12 @@ package com.beraldo.checkpointjava.controller;
 
 import com.beraldo.checkpointjava.dto.RoomRequest;
 import com.beraldo.checkpointjava.dto.RoomResponse;
+import com.beraldo.checkpointjava.enums.RoomStatusFilter;
+import com.beraldo.checkpointjava.exception.ConflictException;
+import com.beraldo.checkpointjava.exception.NotFoundException;
 import com.beraldo.checkpointjava.service.RoomService;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Positive;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -17,43 +21,33 @@ public class RoomController {
     //CRUD methods
 
     @Autowired
-    private RoomService roomService; //TODO remover autowired quando for fazer tests
+    private RoomService roomService;
 
-    //C create
+    //C create one room
     @PostMapping
-    public ResponseEntity<String> register(@RequestBody @Valid RoomRequest request){
-        try{
-            roomService.registerRoom(request);
-            return ResponseEntity.status(HttpStatus.CREATED).body("Room created");
-        }catch (IllegalArgumentException e){
-            return ResponseEntity.badRequest().body(e.getMessage());
-        }
-
+    public ResponseEntity<RoomResponse> register(@RequestBody @Valid RoomRequest request){
+        RoomResponse room = roomService.registerRoom(request);
+        return ResponseEntity.status(HttpStatus.CREATED).body(room);
     }
 
-    //R read (all)
+    //R read (get all by status)
     @GetMapping
-    public ResponseEntity<List<RoomResponse>> getAllRooms(){
-        List<RoomResponse> roomResponses = roomService.getAllRooms();
-        return ResponseEntity.ok(roomResponses);
+    public List<RoomResponse> getAllRooms(@RequestParam(defaultValue = "ACTIVE") RoomStatusFilter status){
+        return roomService.getAllRooms(status);
     }
 
-    //R read (one)
+    //R read (get one room by id)
     @GetMapping("/{id}")
-    public ResponseEntity<RoomResponse> getOneRoom(@PathVariable("id") Long roomId){
+    public ResponseEntity<RoomResponse> getOneRoom(@PathVariable("id") @Positive(message = "id must be a positive number") Long roomId){
         RoomResponse room = roomService.getRoom(roomId);
         return ResponseEntity.ok(room);
     }
 
-    //U update
+    //U update on room
     @PutMapping("/{id}")
-    public ResponseEntity<String> updateRoom(@PathVariable("id") Long roomId, @RequestBody @Valid RoomRequest request){
-        try{
-            roomService.updateRoom(roomId, request);
-            return ResponseEntity.status(HttpStatus.ACCEPTED).body("Room updated");
-        }catch(IllegalArgumentException e){
-            return ResponseEntity.badRequest().body(e.getMessage());
-        }
+    public ResponseEntity<String> updateRoom(@PathVariable("id") @Positive(message = "id must be a positive number") Long roomId, @RequestBody @Valid RoomRequest request){
+        roomService.updateRoom(roomId, request);
+        return ResponseEntity.noContent().build();
     }
 
     //D delete (sort of)
@@ -63,7 +57,7 @@ public class RoomController {
         return ResponseEntity.ok().build();
     }
 
-    // In case the room is free again
+    // undelete
     @PatchMapping("/{id}/activate")
     public ResponseEntity<Void> activateRoom(@PathVariable("id") Long roomId) {
         roomService.activateRoom(roomId);

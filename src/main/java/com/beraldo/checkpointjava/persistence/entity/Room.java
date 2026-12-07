@@ -18,7 +18,8 @@ public class Room {
     private String name;
 
     // o status para dizer se a sala está disponível para qualquer agenda
-    private boolean status;
+    @Column(nullable = false)
+    private boolean status = true;
 
     // Uma sala pode ter várias reservas
     @OneToMany(mappedBy = "room")
@@ -31,7 +32,6 @@ public class Room {
         validate(name, capacity);
         this.name = name;
         this.capacity = capacity;
-        this.status = true;
     }
 
     public boolean isRoomAvailableToUse(){ return status; }

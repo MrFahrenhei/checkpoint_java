@@ -2,6 +2,8 @@ package com.beraldo.checkpointjava.service;
 
 import com.beraldo.checkpointjava.dto.RoomRequest;
 import com.beraldo.checkpointjava.dto.RoomResponse;
+import com.beraldo.checkpointjava.enums.RoomStatusFilter;
+import com.beraldo.checkpointjava.exception.ConflictException;
 import com.beraldo.checkpointjava.exception.NotFoundException;
 import com.beraldo.checkpointjava.persistence.entity.Room;
 import com.beraldo.checkpointjava.repository.RoomRepository;
@@ -14,27 +16,30 @@ import java.util.List;
 @Service
 public class RoomService {
     @Autowired
-    private RoomRepository roomRepository; //TODO arrumar para test
+    private RoomRepository roomRepository;
 
-
-    //TODO criar método que vai desativar room
-    //TODO criar método que vai ativar room
-
-    public List<RoomResponse> getAllRooms(){
-        //TODO listar apenas as rooms ativas
-        return roomRepository.findAll().stream().map(RoomResponse::new).toList();
+    public List<RoomResponse> getAllRooms(RoomStatusFilter status){
+        List<Room> rooms = switch (status){
+            case ACTIVE -> roomRepository.findByStatus(true);
+            case INACTIVE -> roomRepository.findByStatus(false);
+            case ALL -> roomRepository.findAll();
+        };
+        return rooms.stream().map(RoomResponse::new).toList();
     }
 
     public RoomResponse getRoom(Long id){
-        return roomRepository.findById(id).stream().findFirst().map(RoomResponse::new).orElse(null);
+        return roomRepository.findById(id).stream().findFirst().map(RoomResponse::new).orElseThrow(() -> new NotFoundException("Room id " + id + " not found"));
     }
 
-    public void registerRoom(RoomRequest room){
+    @Transactional
+    public RoomResponse registerRoom(RoomRequest room){
         boolean alreadyExits = roomRepository.existsByName(room.name());
         if(alreadyExits){
-            throw new IllegalArgumentException("already exists a room with this name");
+            throw new ConflictException("already exists a room with this name");
         }
-        roomRepository.save(new Room(room.name(), room.capacity()));
+        Room saved = roomRepository.save(new Room(room.name(), room.capacity()));
+        return RoomResponse.from(saved);
+
     }
 
     @Transactional
@@ -43,7 +48,7 @@ public class RoomService {
 
         // procura se o nome não está repetido (e evita procurar ela mesma)
         if (roomRepository.existsByNameAndIdNot(request.name(), id)) {
-            throw new IllegalArgumentException("already exists a room with this name");
+            throw new ConflictException("already exists a room with this name");
         }
 
         room.update(request.name(), request.capacity());

@@ -17,7 +17,7 @@ public class ReservationController {
     //CRUD methods
 
     @Autowired
-    private ReservationService reservationService; //TODO retirar depois para fazer test
+    private ReservationService reservationService;
 
     //C create
     @PostMapping

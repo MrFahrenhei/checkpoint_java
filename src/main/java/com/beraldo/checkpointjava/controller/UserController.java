@@ -57,17 +57,17 @@ public class UserController {
         }
     }
 
-    // undelete (sort of)
-    @PatchMapping("/{id}/activate")
-    public ResponseEntity<String> activateUser(@PathVariable("id") Long userId){
-        userService.activateUser(userId);
-        return ResponseEntity.ok().build();
-    }
-
     //D delete (sort of)
     @PatchMapping("/{id}/deactivate")
     public ResponseEntity<String> deactivateUser(@PathVariable("id") Long userId){
         userService.deactivateUser(userId);
         return ResponseEntity.noContent().build();
+    }
+
+    // undelete (sort of)
+    @PatchMapping("/{id}/activate")
+    public ResponseEntity<String> activateUser(@PathVariable("id") Long userId){
+        userService.activateUser(userId);
+        return ResponseEntity.ok().build();
     }
 }

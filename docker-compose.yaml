@@ -5,8 +5,11 @@ services:
     container_name: java_app
     ports:
       - "8080:8080"
+      - "5005:5005"
     networks:
       - system_network
+    environment:
+      JAVA_TOOL_OPTIONS: "-agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=*:5005"
   gateway:
     image: nginx:alpine
     container_name: gateway
